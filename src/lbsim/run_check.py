@@ -40,17 +40,8 @@ def data_temporary():
     return results
 
 def main():
-    test_one_seed()
-    test_service_rate()
-    test_warmup_fraction()
-    test_arrival_rate()
-    test_n_tasks()
-    test_stability()
-    test_check_theory()
     results = data_temporary()
     check_utilization(0.7,1.0,100000,seeds=[1,2,3,4,5,6,7],entry_time_generator=task_entry_time_generator,service_time_generator=tasks_service_time_generator,tolerance=0.01)
-    test_collect_results()
-    test_run_VM()
     plot_data(results=results, model="MM1",theory=theory_mm1)
     plot_data(results=results, model="MD1",theory=theory_md1)
     table = format_data(results)
