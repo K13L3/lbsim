@@ -16,7 +16,9 @@ from mm1 import (
     run_VM,
     Task,
     TaskResult,
-    build_tasks
+    build_tasks,
+    Station,
+    run_station
 )
 
 
@@ -49,10 +51,18 @@ def test_task_arrival_time():
     with pytest.raises(ValueError):
         Task(id= 1, arrival_time= -1.0, service_time=0.2)
 
+def test_task_arrival_time_lim():
+    task = Task(id= 1, arrival_time= 0.0, service_time=0.2)
+    assert task.arrival_time == 0.0
+
 
 def test_task_service_time():
     with pytest.raises(ValueError):
         Task(id= 1, arrival_time= 1.0, service_time=-0.2)
+
+def test_task_service_time_lim():
+    with pytest.raises(ValueError):
+        Task(id= 1, arrival_time= 1.0, service_time=0.0)
 
 
 def test_task_result_start_service():
@@ -123,3 +133,30 @@ def test_run_VM():
     assert run_VM([1,2,10], [3,3,1]) == ([3, 5, 1], [0, 2, 0])
     assert run_VM([1,4,5,7], [1,3,2,4]) == ([1, 3, 4, 6], [0, 0, 2, 2])
 
+def test_station_serve():
+    test_tasks = [Task(id=1,arrival_time=1,service_time=3),
+                  Task(id=2,arrival_time=2,service_time=3),
+                  Task(id=3,arrival_time=10,service_time=1)]
+    test_tasks_sec = [Task(id=5,arrival_time=1,service_time=1),
+                      Task(id=6,arrival_time=4,service_time=3),
+                      Task(id=7,arrival_time=5,service_time=2),
+                      Task(id=8,arrival_time=7,service_time=4)]
+    test_station = Station()
+    test_station_sec = Station()
+    results = run_station(test_tasks,test_station)
+    results_sec = run_station(test_tasks_sec,test_station_sec)
+    assert [r.in_system_time for r in results] == [pytest.approx(3),pytest.approx(5),pytest.approx(1)]
+    assert [r.waiting_time for r in results] == [pytest.approx(0),pytest.approx(2),pytest.approx(0)]
+    assert [r.in_system_time for r in results_sec] == [pytest.approx(1),pytest.approx(3),pytest.approx(4),pytest.approx(6)]
+    assert [r.waiting_time for r in results_sec] == [pytest.approx(0),pytest.approx(0),pytest.approx(2),pytest.approx(2)]
+
+def test_station_independence():
+    test_tasks = [Task(id=1,arrival_time=1,service_time=3),
+                  Task(id=2,arrival_time=2,service_time=3),
+                  Task(id=3,arrival_time=10,service_time=1)]
+    test_station = Station()
+    test_station_second = Station()
+    results_a = run_station(test_tasks,test_station)
+    results_b = run_station(test_tasks,test_station_second)
+    assert results_a == results_b
+    assert test_station.server_free_time == 11.0

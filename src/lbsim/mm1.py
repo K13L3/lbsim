@@ -90,6 +90,28 @@ class TaskResult:
         return self.start_service - self.task.arrival_time
 
 
+class Station():
+    server_free_time: float
+
+    def __init__(self):
+        self.server_free_time = 0.0
+
+    def serve(self, task):
+        start_service= max(self.server_free_time, task.arrival_time)
+        end_service = start_service + task.service_time
+        self.server_free_time = end_service
+        result = TaskResult(task=task, 
+                            start_service= start_service,
+                            end_service= end_service)
+        return result
+
+    
+def run_station (tasks,station):
+    results = []
+    for task in tasks:
+        results.append(station.serve(task))
+    return results
+
 def build_tasks(task_entry_time_generator,task_service_time_generator, seed, n_tasks, arrival_rate, service_rate):
     rng = random.Random(seed)
     entries = task_entry_time_generator(n_tasks, arrival_rate, rng)
