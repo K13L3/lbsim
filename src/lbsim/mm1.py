@@ -57,6 +57,49 @@ class LoadPoint:
         if self.n_tasks <= 0:
             raise ValueError('Number of tasks needs to be greather than 0')
 
+@dataclass(frozen=True)
+class Task:
+    id: int
+    arrival_time: float
+    service_time: float
+
+    def __post_init__(self):
+        if self.arrival_time <0:
+            raise ValueError("Arrival time < 0")
+        if self.service_time <= 0:
+            raise ValueError("Service time <= 0")
+
+@dataclass(frozen=True)
+class TaskResult:
+    task: Task
+    start_service: float
+    end_service: float
+
+    def __post_init__(self):
+        if self.end_service <= self.start_service:
+            raise ValueError("Service can't end before it starts")
+        if self.start_service < self.task.arrival_time:
+            raise ValueError("Service can't start before it arrives")
+
+    @property
+    def in_system_time(self) -> float:
+        return self.end_service - self.task.arrival_time
+
+    @property
+    def waiting_time(self) -> float:
+        return self.start_service - self.task.arrival_time
+
+
+def build_tasks(task_entry_time_generator,task_service_time_generator, seed, n_tasks, arrival_rate, service_rate):
+    rng = random.Random(seed)
+    entries = task_entry_time_generator(n_tasks, arrival_rate, rng)
+    services = task_service_time_generator(n_tasks, service_rate, rng)
+    id_count = 0
+    tasks = []
+    for entry, service in zip(entries,services):
+        tasks.append(Task(id=id_count,arrival_time=entry,service_time=service))
+        id_count += 1
+    return tasks
 
 def run_VM(entrance_moment, service_time):
     server_realise_time = 0
